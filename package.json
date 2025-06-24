@@ -1,0 +1,15 @@
+{
+    "name": "tws-style-dictionary",
+    "version": "0.0.1",
+    "description": "A CSS custom properties design tokens",
+    "scripts": {
+        "build": "style-dictionary build",
+        "watch": "npm run build && chokidar \"tokens/**/*.json\" -c \"npm run build\""
+    },
+    "keywords": [],
+    "author": "Seth Davis",
+    "license": "ISC",
+    "dependencies": {
+        "chokidar-cli": "^3.0.0"
+    }
+}

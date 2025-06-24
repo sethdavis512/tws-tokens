@@ -1,0 +1,40 @@
+{
+    "tws": {
+        "border": {
+            "light": {
+                "value": "1px solid {tws.zinc.100.value}"
+            },
+            "medium": {
+                "value": "1px solid {tws.zinc.500.value}"
+            },
+            "heavy": {
+                "value": "1px solid {tws.zinc.700.value}"
+            }
+        },
+        "p": {
+            "sm": {
+                "value": "0.25rem"
+            },
+            "md": {
+                "value": "0.75rem"
+            },
+            "lg": {
+                "value": "1.5rem"
+            },
+            "xl": {
+                "value": "2rem"
+            }
+        },
+        "radius": {
+            "sm": {
+                "value": "4px"
+            },
+            "md": {
+                "value": "8px"
+            },
+            "lg": {
+                "value": "12px"
+            }
+        }
+    }
+}
