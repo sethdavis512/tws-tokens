@@ -1,181 +1,191 @@
-# Basic Style Dictionary
+# tws-tokens
 
-This example code is bare-bones to show you what this framework can do. If you have the style-dictionary module installed globally, you can `cd` into this directory and run:
+Design tokens for the Tech with Seth ecosystem. JSON tokens in, Tailwind CSS v4 `@theme` CSS out.
+
+## Quick start
+
 ```bash
-style-dictionary build
+bun run build
 ```
 
-You should see something like this output:
-```
-Copying starter files...
+No dependencies to install.
 
-Source style dictionary starter files created!
+## Usage
 
-Running `style-dictionary build` for the first time to generate build artifacts.
+Import everything:
 
-
-scss
-✔︎  build/scss/_variables.scss
-
-android
-✔︎  build/android/font_dimens.xml
-✔︎  build/android/colors.xml
-
-compose
-✔︎ build/compose/StyleDictionaryColor.kt
-✔︎ build/compose/StyleDictionarySize.kt
-
-ios
-✔︎  build/ios/StyleDictionaryColor.h
-✔︎  build/ios/StyleDictionaryColor.m
-✔︎  build/ios/StyleDictionarySize.h
-✔︎  build/ios/StyleDictionarySize.m
-
-ios-swift
-✔︎  build/ios-swift/StyleDictionary.swift
-
-ios-swift-separate-enums
-✔︎  build/ios-swift/StyleDictionaryColor.swift
-✔︎  build/ios-swift/StyleDictionarySize.swift
+```css
+@import "tailwindcss";
+@import "tws-tokens/build/css/tokens.css";
 ```
 
-Good for you! You have now built your first style dictionary! Moving on, take a look at what we have built. This should have created a build directory and it should look like this:
-```
-├── README.md
-├── config.json
-├── tokens/
-│   ├── color/
-│       ├── base.json
-│       ├── font.json
-│   ├── size/
-│       ├── font.json
-├── build/
-│   ├── android/
-│      ├── font_dimens.xml
-│      ├── colors.xml
-│   ├── compose/
-│      ├── StyleDictionaryColor.kt
-│      ├── StyleDictionarySize.kt
-│   ├── scss/
-│      ├── _variables.scss
-│   ├── ios/
-│      ├── StyleDictionaryColor.h
-│      ├── StyleDictionaryColor.m
-│      ├── StyleDictionarySize.h
-│      ├── StyleDictionarySize.m
-│   ├── ios-swift/
-│      ├── StyleDictionary.swift
-│      ├── StyleDictionaryColor.swift
-│      ├── StyleDictionarySize.swift
+Or import only what you need:
+
+```css
+@import "tailwindcss";
+@import "tws-tokens/build/css/color.css";
+@import "tws-tokens/build/css/text.css";
 ```
 
-If you open `config.json` you will see there are 5 platforms defined: scss, android, compose, ios, and ios-swift. Each platform has a transformGroup, buildPath, and files. The buildPath and files of the platform should match up to the files what were built. The files built should look like these:
+Available individual files:
 
-**Android**
-```xml
-<!-- font_dimens.xml -->
-<resources>
-  <dimen name="size_font_small">12.00sp</dimen>
-  <dimen name="size_font_medium">16.00sp</dimen>
-  <dimen name="size_font_large">32.00sp</dimen>
-  <dimen name="size_font_base">16.00sp</dimen>
-</resources>
+| File             | Tokens                                                    | Tailwind utilities                       |
+| ---------------- | --------------------------------------------------------- | ---------------------------------------- |
+| `color.css`      | Color scales (primary, secondary, success, warning, etc.) | `bg-primary-500`, `text-danger-600`      |
+| `text.css`       | Font sizes (xs through 9xl)                               | `text-xs`, `text-2xl`                    |
+| `font.css`       | Font families (sans, serif, mono)                         | `font-sans`, `font-mono`                 |
+| `spacing.css`    | Base spacing unit                                         | `p-4`, `m-8`, `gap-2`                    |
+| `radius.css`     | Border radius scale                                       | `rounded-sm`, `rounded-xl`               |
+| `shadow.css`     | Box shadows                                               | `shadow-sm`, `shadow-lg`                 |
+| `breakpoint.css` | Responsive breakpoints                                    | `sm:`, `md:`, `lg:`, `xl:`, `2xl:`       |
+| `ease.css`       | Easing curves                                             | `ease-fluid`, `ease-snappy`              |
 
-<!-- colors.xml -->
-<resources>
-  <color name="color_base_gray_light">#ffcccccc</color>
-  <color name="color_base_gray_medium">#ff999999</color>
-  <color name="color_base_gray_dark">#ff111111</color>
-  <color name="color_base_red">#ffff0000</color>
-  <color name="color_base_green">#ff00ff00</color>
-  <color name="color_font_base">#ffff0000</color>
-  <color name="color_font_secondary">#ff00ff00</color>
-  <color name="color_font_tertiary">#ffcccccc</color>
-</resources>
+## How it works
+
+Design tokens are a way to store your visual design decisions (colors, spacing, fonts, shadows, etc.) in a central place so every project uses the same values. Instead of hardcoding `#3b82f6` in five different repos, you define it once here and every project pulls from the same source.
+
+This repo stores tokens as simple JSON files and builds them into CSS that Tailwind CSS v4 understands natively.
+
+Here's the full picture:
+
+```text
+tokens/color.json          (you write this)
+        ↓
+    bun run build           (build script converts JSON to CSS)
+        ↓
+build/css/color.css         (generated CSS with @theme block)
+        ↓
+@import in your project     (Tailwind picks up the tokens as utility classes)
+        ↓
+bg-primary-500, text-danger-600, etc.   (available in your HTML/JSX)
 ```
 
-**Compose**
-```kotlin
-object StyleDictionaryColor {
-  val colorBaseGrayDark = Color(0xff111111)
-  val colorBaseGrayLight = Color(0xffcccccc)
-  val colorBaseGrayMedium = Color(0xff999999)
-  val colorBaseGreen = Color(0xff00ff00)
-  val colorBaseRed = Color(0xffff0000)
-  val colorFontBase = Color(0xffff0000)
-  val colorFontSecondary = Color(0xff00ff00)
-  val colorFontTertiary = Color(0xffcccccc)
+### What happens during the build
+
+1. The build script reads every `.json` file in `tokens/`.
+2. It flattens the nested JSON into CSS variable names. For example, `color.primary.500` becomes `--color-primary-500`.
+3. Hex color values (like `#3b82f6`) are converted to oklch format (like `oklch(62.3% 0.201 262.9)`), which is the modern color space Tailwind v4 prefers.
+4. Variables are wrapped in a `@theme { }` block, which is how Tailwind v4 registers custom design tokens.
+5. The output is written to `build/css/` as both a combined `tokens.css` and individual files per category (e.g., `color.css`, `radius.css`).
+
+### Why `@theme` matters
+
+In Tailwind CSS v4, the `@theme` directive replaced the old `tailwind.config.js` approach to customization. When you define a variable like `--color-primary-500` inside `@theme`, Tailwind automatically generates all the utility classes for it: `bg-primary-500`, `text-primary-500`, `border-primary-500`, `ring-primary-500`, and so on. You don't need to configure anything else.
+
+### Using tokens in another project
+
+**Step 1: Install this package** in your Tailwind v4 project:
+
+```bash
+npm install tws-tokens
+```
+
+**Step 2: Import the tokens** in your main CSS file, after the Tailwind import:
+
+```css
+@import "tailwindcss";
+@import "tws-tokens/build/css/tokens.css";
+```
+
+That's it. You now have all the token-based utility classes available in your HTML:
+
+```html
+<button class="bg-primary-500 text-neutral-50 rounded-lg shadow-md px-4 py-2 font-sans text-sm ease-snappy">
+  Save
+</button>
+```
+
+Every class above (`bg-primary-500`, `rounded-lg`, `shadow-md`, etc.) comes from the tokens defined in this repo.
+
+**Step 3 (optional): Import selectively.** If you only want colors and font sizes, skip the rest:
+
+```css
+@import "tailwindcss";
+@import "tws-tokens/build/css/color.css";
+@import "tws-tokens/build/css/text.css";
+```
+
+Tailwind's built-in defaults remain for any namespace you don't override.
+
+## Adding and editing tokens
+
+Tokens live in `tokens/*.json`. Each file maps to one Tailwind namespace.
+
+### Edit an existing token
+
+Open `tokens/color.json` and change a value:
+
+```json
+"primary": {
+    "500": { "value": "#8b5cf6" }
 }
+```
 
-object StyleDictionarySize {
-  /** the base size of the font */
-  val sizeFontBase = 16.00.sp
-  /** the large size of the font */
-  val sizeFontLarge = 32.00.sp
-  /** the medium size of the font */
-  val sizeFontMedium = 16.00.sp
-  /** the small size of the font */
-  val sizeFontSmall = 12.00.sp
+Run `bun run build`. Every project that imports your tokens now gets the updated color on their next install/build.
+
+### Add a new token to an existing file
+
+Add a custom color scale to `tokens/color.json`:
+
+```json
+{
+    "color": {
+        "cactus": {
+            "50":  { "value": "#f0fdf4" },
+            "500": { "value": "#22c55e" },
+            "950": { "value": "#052e16" }
+        }
+    }
 }
 ```
 
-**SCSS**
-```scss
-// variables.scss
-$color-base-gray-light: #cccccc;
-$color-base-gray-medium: #999999;
-$color-base-gray-dark: #111111;
-$color-base-red: #ff0000;
-$color-base-green: #00ff00;
-$color-font-base: #ff0000;
-$color-font-secondary: #00ff00;
-$color-font-tertiary: #cccccc;
-$size-font-small: 0.75rem;
-$size-font-medium: 1rem;
-$size-font-large: 2rem;
-$size-font-base: 1rem;
+Run `bun run build`. This produces `bg-cactus-50`, `text-cactus-500`, etc.
+
+### Add a new token file
+
+Create `tokens/tracking.json`:
+
+```json
+{
+    "tracking": {
+        "tight": { "value": "-0.025em" },
+        "normal": { "value": "0em" },
+        "wide": { "value": "0.025em" }
+    }
+}
 ```
 
-**iOS**
-```objc
-#import "StyleDictionaryColor.h"
+Run `bun run build`. A new `build/css/tracking.css` is generated, and the values are included in `tokens.css`. This gives you `tracking-tight`, `tracking-normal`, `tracking-wide` in Tailwind.
 
-@implementation StyleDictionaryColor
+### Token format rules
 
-+ (UIColor *)color:(StyleDictionaryColorName)colorEnum{
-  return [[self values] objectAtIndex:colorEnum];
-}
+- Every leaf token is an object with a `value` key: `{ "value": "0.25rem" }`
+- The top-level key must match a Tailwind v4 namespace (`color`, `font`, `text`, `spacing`, `radius`, `shadow`, `breakpoint`, `ease`, `tracking`, `leading`, `blur`, `animate`, etc.)
+- You can reference other tokens using `{path.to.token}` syntax, e.g., `{ "value": "1px solid {color.primary.500}" }`
+- Color values can be written in hex for readability; the build converts them to oklch automatically
 
-+ (NSArray *)values {
-  static NSArray* colorArray;
-  static dispatch_once_t onceToken;
+## Output format
 
-  dispatch_once(&onceToken, ^{
-    colorArray = @[
-[UIColor colorWithRed:0.800f green:0.800f blue:0.800f alpha:1.000f],
-[UIColor colorWithRed:0.600f green:0.600f blue:0.600f alpha:1.000f],
-[UIColor colorWithRed:0.067f green:0.067f blue:0.067f alpha:1.000f],
-[UIColor colorWithRed:1.000f green:0.000f blue:0.000f alpha:1.000f],
-[UIColor colorWithRed:0.000f green:1.000f blue:0.000f alpha:1.000f],
-[UIColor colorWithRed:1.000f green:0.000f blue:0.000f alpha:1.000f],
-[UIColor colorWithRed:0.000f green:1.000f blue:0.000f alpha:1.000f],
-[UIColor colorWithRed:0.800f green:0.800f blue:0.800f alpha:1.000f]
-    ];
-  });
+- Color hex values are automatically converted to oklch at build time
+- All tokens matching a Tailwind v4 namespace go in `@theme { }`
+- Tokens that don't match a TW4 namespace go in `:root { }` as plain CSS custom properties
 
-  return colorArray;
-}
+## Project structure
 
-@end
+```text
+tokens/                   Source JSON token files (you edit these)
+  breakpoint.json           Responsive breakpoints (sm, md, lg, xl, 2xl)
+  color.json                Color scales with 50-950 shades
+  ease.json                 Easing curves for transitions
+  font.json                 Font family stacks
+  radius.json               Border radius scale
+  shadow.json               Box shadow scale
+  spacing.json              Base spacing unit
+  text.json                 Font size scale
+build.ts                  Bun build script (reads JSON, outputs CSS)
+build/css/                Generated output (do not edit)
+  tokens.css                Combined file with all tokens
+  color.css                 Individual per-namespace files
+  text.css
+  ...
 ```
-
-Pretty nifty! This shows a few things happening:
-1. The build system does a deep merge of all the token JSON files defined in the `source` attribute of `config.json`. This allows you to split up the token JSON files however you want. There are 2 JSON files with `color` as the top level key, but they get merged properly.
-1. The build system resolves references to other design tokens. `{size.font.medium.value}` gets resolved properly.
-1. The build system handles references to token values in other files as well as you can see in `tokens/color/font.json`.
-
-Now let's make a change and see how that affects things. Open up `tokens/color/base.json` and change `"#111111"` to `"#000000"`. After you make that change, save the file and re-run the build command `style-dictionary build`. Open up the build files and take a look.
-
-**Huzzah!**
-
-Now go forth and create! Take a look at all the built-in [transforms](https://amzn.github.io/style-dictionary/#/transforms?id=pre-defined-transforms) and [formats](https://amzn.github.io/style-dictionary/#/formats?id=pre-defined-formats).

@@ -11,5 +11,8 @@
     ],
     "keywords": ["design-tokens", "tailwindcss"],
     "author": "Seth Davis",
-    "license": "ISC"
+    "license": "ISC",
+    "devDependencies": {
+        "@types/bun": "^1.3.11"
+    }
 }

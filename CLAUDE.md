@@ -20,13 +20,15 @@ No external dependencies required.
 
 ### Output format
 
-- Tokens matching a Tailwind v4 namespace (`--color-*`, `--font-*`, `--spacing-*`, `--radius-*`, `--shadow-*`, `--breakpoint-*`, `--ease-*`, etc.) go in `@theme { }` and auto-register as utility classes.
+- Tokens matching a Tailwind v4 namespace (`--color-*`, `--font-*`, `--text-*`, `--spacing-*`, `--radius-*`, `--shadow-*`, `--breakpoint-*`, `--ease-*`, etc.) go in `@theme { }` and auto-register as utility classes.
 - Hex color values are converted to oklch at build time.
 - Any tokens that don't match a TW4 namespace go in `:root { }` as plain CSS custom properties.
+- Build produces both `tokens.css` (combined) and individual per-namespace files (e.g., `color.css`, `text.css`).
 
 ### Token files
 
 - `color.json` — color scales (primary, secondary, success, warning, danger, info, neutral) with 50-950 shades in hex
+- `text.json` — font size scale (xs through 9xl)
 - `font.json` — font family stacks (sans, serif, mono)
 - `spacing.json` — base spacing unit
 - `radius.json` — border radius scale
@@ -43,6 +45,12 @@ No external dependencies required.
 ### Consuming in a Tailwind v4 project
 
 ```css
+/* Import everything */
 @import "tailwindcss";
 @import "tws-tokens/build/css/tokens.css";
+
+/* Or pick individual namespaces */
+@import "tailwindcss";
+@import "tws-tokens/build/css/color.css";
+@import "tws-tokens/build/css/text.css";
 ```
