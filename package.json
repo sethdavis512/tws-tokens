@@ -1,15 +1,15 @@
 {
-    "name": "tws-style-dictionary",
-    "version": "0.0.1",
-    "description": "A CSS custom properties design tokens",
+    "name": "tws-tokens",
+    "version": "0.1.0",
+    "description": "Design tokens for the Tech with Seth ecosystem, built for Tailwind CSS v4",
     "scripts": {
-        "build": "style-dictionary build",
-        "watch": "npm run build && chokidar \"tokens/**/*.json\" -c \"npm run build\""
+        "build": "bun run build.ts"
     },
-    "keywords": [],
+    "files": [
+        "build/css/tokens.css",
+        "tokens/**/*.json"
+    ],
+    "keywords": ["design-tokens", "tailwindcss"],
     "author": "Seth Davis",
-    "license": "ISC",
-    "dependencies": {
-        "chokidar-cli": "^3.0.0"
-    }
+    "license": "ISC"
 }

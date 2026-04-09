@@ -1,0 +1,7 @@
+{
+    "font": {
+        "sans": { "value": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\"" },
+        "serif": { "value": "ui-serif, Georgia, Cambria, \"Times New Roman\", Times, serif" },
+        "mono": { "value": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" }
+    }
+}
